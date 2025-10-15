@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TikTok — personnage flottant fluide + zoom</title>
+
+  <style>
+    :root{
+      --W: 1080px;
+      --H: 1920px;
+      --character-size: 20%; /* ← change ici la taille du personnage */
+    }
+
+    html, body{
+      height: 100%;
+      margin: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage{
+      position: relative;
+      width: var(--W);
+      height: var(--H);
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      border-radius: 28px;
+      background: #000;
+      box-shadow: 0 10px 60px rgba(0,0,0,0.8);
+      transform-origin: center center;
+      transform: scale(1);
+      will-change: transform;
+    }
+
+    .bg{
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.03);
+      filter: blur(14px) saturate(115%);
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .overlay{
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.5));
+      pointer-events: none;
+    }
+
+    .character-wrap{
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      perspective: 1000px;
+    }
+
+    #character{
+      width: var(--character-size);
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.6));
+      transform-origin: center center;
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .film-slate{
+      position: absolute;
+      left: 32px;
+      bottom: 32px;
+      color: #fff;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-weight: 600;
+      font-size: 20px;
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    const characterSize = '10%'; // 🟢 taille du personnage à modifier ici
+    document.documentElement.style.setProperty('--character-size', characterSize);
+
+
+    @media (max-width: 1200px){
+      .stage{ transform: scale(0.6); }
+    }
+
+    @media (max-width: 800px){
+      .stage{ transform: scale(0.4); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage" id="stage">
+    <img class="bg" id="bg" src="unnamed.gif" alt="background gif">
+    <div class="overlay"></div>
+    <div class="character-wrap">
+      <img id="character" src="unnamed1.png" alt="character">
+    </div>
+    <div class="film-slate">TikTok • 9:16</div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const character = document.getElementById('character');
+    const bg = document.getElementById('bg');
+
+    // Paramètres du mouvement
+    const amplitudeY = 10;   // vertical
+    const amplitudeX = 4;    // horizontal
+    const rotationA  = 1;    // rotation subtile
+    const speed = 0.25;      // fréquence flottement
+    const zoomSpeed = 0.1;  // vitesse du zoom (plus petit = plus lent)
+
+    let t = 0;
+
+    function loop(){
+      t += 0.016; // ~60 fps
+
+      const y = Math.sin(t * Math.PI * 2 * speed) * amplitudeY;
+      const x = Math.cos(t * Math.PI * 2 * speed * 0.7) * amplitudeX;
+      const r = Math.sin(t * Math.PI * 2 * speed * 0.6) * rotationA;
+
+      // perso flotte
+      character.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${r}deg)`;
+
+      // léger zoom du fond
+      const bgScale = 1.03 + Math.sin(t * Math.PI * 2 * (speed/6)) * 0.005;
+      bg.style.transform = `scale3d(${bgScale}, ${bgScale}, 1)`;
+
+      // zoom global progressif du cadre (effet "caméra qui s'approche")
+      const zoom = 1 + Math.sin(t * zoomSpeed) * 0.19; // variation lente ±3%
+      stage.style.transform = `scale(${zoom})`;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
